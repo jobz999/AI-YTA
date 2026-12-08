@@ -1,0 +1,266 @@
+# YT Shorts OS — Central Configuration
+# All paths are relative to project root (C:\AI-YTA)
+
+project:
+  name: "yt-shorts-os"
+  niche: "AI Tools & Productivity Hacks"
+  channel_promise: "I test every AI tool so you don't waste money or time"
+
+# Video production specs (from SHORTS_OPERATING_SYSTEM.md)
+video:
+  resolution: "1080x1920"
+  aspect_ratio: "9:16"
+  max_duration_seconds: 60
+  target_duration_seconds: 25
+  bitrate: "8M"
+  fps: 30
+  codec: "libx264"
+  preset: "fast"
+  audio_codec: "aac"
+  audio_bitrate: "128k"
+
+# Caption settings (kinetic-pop from viral-formulas.json)
+captions:
+  style: "kinetic-pop"
+  font: "Montserrat-Bold"
+  font_size: 84
+  primary_color: "#FFFFFF"
+  highlight_color: "#FFD700"
+  stroke_color: "#000000"
+  stroke_width: 3
+  position: "bottom-third"
+  safe_zone_margin: 150
+  max_words_per_card: 4
+  max_lines: 2
+  active_word_highlight: true
+
+# Motion effects (Ken Burns from pipeline)
+motion:
+  effect: "kenburns"
+  zoom_range: [1.0, 1.12]
+  pan_range: [-0.05, 0.05]
+  duration_factor: 1.0
+
+# Color palette (from viral-formulas.json)
+colors:
+  primary: ["#FFD700", "#FF4500", "#00FFFF", "#FFFFFF"]
+  accent: ["#FF1493", "#7CFC00", "#FFA500", "#8A2BE2"]
+  background: ["#000000", "#1A1A1A", "#121212"]
+  text:
+    primary: "#FFFFFF"
+    secondary: "#AAAAAA"
+    highlight: "#FFD700"
+
+# Content pillars (from hooks.json)
+pillars:
+  hook_driven:
+    percentage: 30
+    target_ctr: 12
+    target_retention_3s: 70
+  value_bomb:
+    percentage: 35
+    target_avg_view_duration: 65
+    target_shares_per_1k: 3
+  trend_sided:
+    percentage: 25
+    target_reach_first_hour: 5000
+    target_engagement: 8
+  community:
+    percentage: 10
+    target_comments: 10
+    target_subscribers_per_1k: 5
+
+# Hook archetypes (from HOOK_RETENTION_MASTERY.md)
+hook_archetypes:
+  - id: "price_assassination"
+    name: "Price Assassination"
+    pattern: "Stop paying ${amount} for this."
+    visual: "billing_page_red_circle"
+  - id: "stack_collapse"
+    name: "Stack Collapse"
+    pattern: "I replaced ${count} paid tools with 1 free one."
+    visual: "icons_merge_animation"
+  - id: "result_first"
+    name: "Result First"
+    pattern: "This took ${seconds} seconds. Total."
+    visual: "finished_output_fullscreen"
+  - id: "countdown_vault"
+    name: "Countdown Vault"
+    pattern: "${count} free AI tools. The last one is unreal."
+    visual: "number_counter_huge"
+  - id: "contrarian"
+    name: "Contrarian"
+    pattern: "${popular_tool} is no longer the best free AI."
+    visual: "logo_with_red_x"
+  - id: "time_collapse"
+    name: "Time Collapse"
+    pattern: "What took ${hours}h now takes ${seconds}s."
+    visual: "clock_morph"
+  - id: "insider_leak"
+    name: "Insider Leak"
+    pattern: "Nobody is talking about this ${tool} update."
+    visual: "changelog_screenshot_arrow"
+  - id: "forbidden_demo"
+    name: "Forbidden Demo"
+    pattern: "This AI does what ${premium_tool} charges $${price} for. Free."
+    visual: "side_by_side_outputs"
+  - id: "mistake_callout"
+    name: "Mistake Callout"
+    pattern: "You're using AI wrong. Here's the fix."
+    visual: "wrong_way_red_slash"
+  - id: "challenge_proof"
+    name: "Challenge/Proof"
+    pattern: "I gave AI my entire ${task}. Watch."
+    visual: "long_list_scrolling"
+
+# Viral formulas (from viral-formulas.json)
+viral_formulas:
+  - id: "rule_breaker"
+    name: "The 7-Second Rule Breaker"
+    structure: ["contrarian_statement", "immediate_proof", "data_demo", "cta"]
+    best_for: ["controversial_tips", "life_hacks", "debunking"]
+  - id: "micro_tutorial"
+    name: "The Micro-Tutorial"
+    structure: ["quick_tip", "problem_visual", "solution_demo", "cta_save"]
+    best_for: ["how_to", "software_tips", "quick_hacks"]
+  - id: "before_after"
+    name: "The Before/After Hook"
+    structure: ["struggling_state", "transformation", "three_point_solution", "cta_subscribe"]
+    best_for: ["transformation", "results", "overcoming_obstacles"]
+  - id: "single_fact"
+    name: "The Single Fact Reveal"
+    structure: ["surprising_fact", "visual_evidence", "context_why", "application", "cta"]
+    best_for: ["fun_facts", "educational", "did_you_know"]
+  - id: "challenge"
+    name: "The Challenge"
+    structure: ["challenge_bet", "setup", "attempt", "reveal", "cta_comment"]
+    best_for: ["interactive", "challenges", "engagement"]
+
+# Weekly schedule (from weekly-content-calendar.json)
+weekly_schedule:
+  Sunday:
+    theme: "Foundation & Planning"
+    slots:
+      - time: "09:00"
+        type: "value_bomb"
+        count: 2
+      - time: "13:00"
+        type: "hook_driven"
+        count: 1
+      - time: "18:00"
+        type: "community"
+        count: 1
+    publishing_windows: ["10:00", "15:00"]
+  Monday:
+    theme: "Knowledge + Hook"
+    slots:
+      - time: "09:00"
+        type: "hook_driven"
+        count: 2
+      - time: "13:00"
+        type: "value_bomb"
+        count: 2
+    publishing_windows: ["09:30", "14:00"]
+  Tuesday:
+    theme: "Trend + Tutorial"
+    slots:
+      - time: "09:00"
+        type: "trend_sided"
+        count: 2
+      - time: "13:00"
+        type: "value_bomb"
+        count: 1
+    publishing_windows: ["10:00", "15:00"]
+  Wednesday:
+    theme: "Deep Dive"
+    slots:
+      - time: "09:00"
+        type: "value_bomb"
+        count: 2
+      - time: "18:00"
+        type: "hook_driven"
+        count: 1
+    publishing_windows: ["10:00", "19:00"]
+  Thursday:
+    theme: "Trend + Community"
+    slots:
+      - time: "09:00"
+        type: "trend_sided"
+        count: 2
+      - time: "13:00"
+        type: "community"
+        count: 1
+    publishing_windows: ["10:00", "14:00"]
+  Friday:
+    theme: "Viral Push"
+    slots:
+      - time: "09:00"
+        type: "hook_driven"
+        count: 2
+      - time: "13:00"
+        type: "trend_sided"
+        count: 1
+    publishing_windows: ["10:00", "14:00"]
+  Saturday:
+    theme: "Weekend Value"
+    slots:
+      - time: "10:00"
+        type: "value_bomb"
+        count: 2
+      - time: "15:00"
+        type: "community"
+        count: 1
+    publishing_windows: ["11:00", "16:00"]
+
+# Publishing windows (EST)
+publishing_windows:
+  morning: "09:00-11:00"
+  midday: "12:00-14:00"
+  evening: "18:00-21:00"
+
+# KPI thresholds (from analytics-dashboard.json)
+kpi_thresholds:
+  ctr:
+    good: 8
+    warning: 5
+    alert: 3
+  avg_view_duration_pct:
+    good: 55
+    warning: 40
+    alert: 30
+  likes_per_view_pct:
+    good: 4
+    warning: 2
+    alert: 1
+  subscribers_per_1k_views:
+    good: 5
+    warning: 2
+    alert: 1
+
+# Monetization phases (from SHORTS_MONETIZATION_BLUEPRINT.md)
+monetization:
+  phases:
+    - id: 1
+      name: "Foundation"
+      months: [1, 2]
+      streams: ["affiliate_links"]
+    - id: 2
+      name: "Traction"
+      months: [3, 4, 5, 6]
+      streams: ["affiliate_links", "lead_magnet", "digital_product", "micro_sponsorships"]
+    - id: 3
+      name: "Scale"
+      months: [7, 8, 9, 10, 11, 12]
+      streams: ["all_above", "premium_course", "recurring_sponsorships", "paid_community"]
+
+# Paths
+paths:
+  ideas: "200_VIRAL_SHORTS_IDEAS.md"
+  templates_dir: "src/templates"
+  output_dir: "output"
+  renders_dir: "output/renders"
+  logs_dir: "output/logs"
+  analytics_dir: "output/analytics"
+  scripts_dir: "output/scripts"
+  assets_dir: "assets"
+  ffmpeg_binary: ""  # auto-detected via ffmpeg-static

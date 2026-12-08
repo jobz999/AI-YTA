@@ -1,0 +1,98 @@
+{
+  "hook_templates": {
+    "shock": {
+      "name": "Shock & Awe",
+      "description": "Visual surprise + immediate reveal",
+      "pattern": "This changed everything about [topic]",
+      "examples": [
+        "This changed everything about sleep",
+        "This changed everything about productivity",
+        "This changed everything about coding"
+      ],
+      "visual_requirements": {
+        "first_frame": "Before/After split screen",
+        "color_grade": "High saturation",
+        "text_overlay": "Bold, large font"
+      }
+    },
+    "promise": {
+      "name": "The Promise Hook",
+      "description": "Clear value promise in first 3 seconds",
+      "pattern": "In 3 seconds you'll understand [X]",
+      "examples": [
+        "In 3 seconds you'll understand quantum computing",
+        "In 3 seconds you'll understand the stock market",
+        "In 3 seconds you'll understand AI"
+      ],
+      "visual_requirements": {
+        "first_frame": "Timer or countdown animation",
+        "color_grade": "Clean white background",
+        "text_overlay": "Large sans-serif font"
+      }
+    },
+    "question": {
+      "name": "The Question Hook",
+      "description": "Engagement through curiosity gap",
+      "pattern": "What if I told you [contrarian statement]",
+      "examples": [
+        "What if I told you 8 hours of sleep is bad",
+        "What if I told you most productivity advice is wrong",
+        "What if I told you you're making this coding mistake"
+      ],
+      "visual_requirements": {
+        "first_frame": "Text reveal animation",
+        "color_grade": "Contrasted colors",
+        "text_overlay": "Text builds letter by letter"
+      }
+    },
+    "challenge": {
+      "name": "The Challenge Hook",
+      "description": "Interactive engagement through challenge",
+      "pattern": "I bet you can't [action]",
+      "examples": [
+        "I bet you can't solve this in 10 seconds",
+        "I bet you can't do this with one hand",
+        "I bet you can't guess the answer"
+      ],
+      "visual_requirements": {
+        "first_frame": "Action demonstration",
+        "color_grade": "Vibrant, energetic",
+        "text_overlay": "Challenge text appears"
+      }
+    }
+  },
+  "pillars": {
+    "hook_driven": {
+      "percentage": 30,
+      "description": "Algorithm bait content for discovery",
+      "target_metrics": {
+        "ctr": "12%+",
+        "retention_first_3s": "70%+"
+      }
+    },
+    "value_bomb": {
+      "percentage": 35,
+      "description": "Educational content for retention",
+      "target_metrics": {
+        "avg_view_duration": "65%+",
+        "shares": "3+/1K views"
+      }
+    },
+    "trend_sided": {
+      "percentage": 25,
+      "description": "Trends and memes for reach",
+      "target_metrics": {
+        "reach": "5K+ views first hour",
+        "engagement": "8%+"
+      }
+    },
+    "community": {
+      "percentage": 10,
+      "description": "Q&A and responses for loyalty",
+      "target_metrics": {
+        "comments": "10+/video",
+        "subscriber_rate": "5+/1K views"
+      }
+    }
+  }
+}

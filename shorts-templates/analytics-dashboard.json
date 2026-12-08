@@ -1,0 +1,97 @@
+{
+  "dashboard_settings": {
+    "kpi_targets": {
+      "ctr": {
+        "good": "8%+",
+        "warning": "5-8%",
+        "alert": "<5%",
+        "action": "Rewrite hook, change thumbnail frame 1"
+      },
+      "avg_view_duration": {
+        "good": "55%+",
+        "warning": "40-55%",
+        "alert": "<40%",
+        "action": "Shorten value section, tighten hook"
+      },
+      "audience_retention": {
+        "good": "Drop <15% at 3s",
+        "warning": "Drop 15-30% at 3s",
+        "alert": "Drop >30% at 3s",
+        "action": "Visual shock failed, test new hook"
+      },
+      "subscribers_per_1k_views": {
+        "good": "5+",
+        "warning": "3-5",
+        "alert": "<3",
+        "action": "Strengthen subscribe CTA, add end screen"
+      },
+      "shares_per_1k_views": {
+        "good": "2+",
+        "warning": "1-2",
+        "alert": "<1",
+        "action": "Add reaction trigger, encourage sharing"
+      }
+    },
+    "visualization_settings": {
+      "retention_chart": {
+        "type": "line",
+        "threshold_lines": [3, 10, 20, 30],
+        "threshold_labels": ["Hook", "Value Start", "Midpoint", "End"],
+        "colors": {
+          "good": "#22c55e",
+          "warning": "#f59e0b",
+          "alert": "#ef4444"
+        }
+      },
+      "performance_matrix": {
+        "type": "heatmap",
+        "dimensions": ["hook_formula", "pillar"],
+        "metrics": ["retention", "subscribers", "shares"],
+        "thresholds": {
+          "retention": [0.4, 0.55, 0.7],
+          "subscribers": [3, 5, 10],
+          "shares": [1, 2, 5]
+        }
+      }
+    }
+  },
+  "ab_testing_framework": {
+    "test_variables": ["hook_frame", "caption_style", "audio_type", "text_overlay"],
+    "sample_size": {
+      "minimum": 500,
+        "per_variant": 500
+    },
+    "duration": "24_hours",
+    "success_metric": "3_second_retention_rate",
+    "winner_threshold": "5_percent_improvement",
+    "validation_duration": "3_days"
+  },
+  "retention_analysis_template": {
+    "sections": [
+      {
+        "time_range": "0-3s",
+        "label": "HOOK TEST",
+        "action": "Analyze hook effectiveness"
+      },
+      {
+        "time_range": "3-10s",
+        "label": "VALUE TEST",
+        "action": "Check value delivery"
+      },
+      {
+        "time_range": "10-15s",
+        "label": "CALL-TO-ACTION TEST",
+        "action": "Evaluate CTA performance"
+      },
+      {
+        "time_range": "15-30s",
+        "label": "EXTENDED VALUE",
+        "action": "Retention for extended content"
+      }
+    ],
+    "drop_points_analysis": {
+      "threshold": "15_percent_drop",
+      "investigation": "Timestamp + context"
+    }
+  }
+}

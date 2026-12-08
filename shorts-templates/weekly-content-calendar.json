@@ -1,0 +1,293 @@
+{
+  "content_calendar": {
+    "week_mapping": {
+      "Sunday": {
+        "theme": "Foundation & Planning",
+        "focus": "Education + Community review",
+        "daily_schedule": {
+          "morning": {
+            "time": "09:00 EST",
+            "content_type": "value_bomb",
+            "topic_focus": "Deep dive education",
+            "video_count": 2
+          },
+          "afternoon": {
+            "time": "13:00 EST",
+            "content_type": "hook_driven",
+            "topic_focus": "Week research",
+            "video_count": 1
+          },
+          "evening": {
+            "time": "18:00 EST",
+            "content_type": "community",
+            "topic_focus": "Q&A response compilation",
+            "video_count": 1
+          }
+        },
+        "publishing_windows": [
+          {
+            "time": "10:00 EST",
+            "reason": "Sunday education surge"
+          },
+          {
+            "time": "15:00 EST",
+            "reason": "Afternoon scroll"
+          }
+        ],
+        "trend_focus": "week_end_trends"
+      },
+      "Monday": {
+        "theme": "Knowledge + Hook",
+        "focus": "Motivation + Learning",
+        "daily_schedule": {
+          "morning": {
+            "time": "09:00 EST",
+            "content_type": "hook_driven",
+            "topic_focus": "Monday motivation",
+            "video_count": 2
+          },
+          "afternoon": {
+            "time": "13:00 EST",
+            "content_type": "value_bomb",
+            "topic_focus": "Quick tutorial",
+            "video_count": 2
+          }
+        },
+        "publishing_windows": [
+          {
+            "time": "09:30 EST",
+            "reason": "Morning commute viewers"
+          },
+          {
+            "time": "13:30 EST",
+            "reason": "Lunch break surge"
+          }
+        ],
+        "trend_focus": "monday_motivation"
+      },
+      "Tuesday": {
+        "theme": "Trend + Shock",
+        "focus": "Trending content + surprising facts",
+        "daily_schedule": {
+          "morning": {
+            "time": "09:00 EST",
+            "content_type": "trend_sided",
+            "topic_focus": "Current trends",
+            "video_count": 2
+          },
+          "afternoon": {
+            "time": "13:00 EST",
+            "content_type": "hook_driven",
+            "topic_focus": "Shock value",
+            "video_count": 1
+          },
+          "evening": {
+            "time": "18:00 EST",
+            "content_type": "value_bomb",
+            "topic_focus": "Application",
+            "video_count": 1
+          }
+        },
+        "publishing_windows": [
+          {
+            "time": "09:30 EST",
+            "reason": "Morning trend capture"
+          },
+          {
+            "time": "19:00 EST",
+            "reason": "Evening peak activity"
+          }
+        ],
+        "trend_focus": "trending_now"
+      },
+      "Wednesday": {
+        "theme": "Value + Challenge",
+        "focus": "Education + Interaction",
+        "daily_schedule": {
+          "morning": {
+            "time": "09:00 EST",
+            "content_type": "value_bomb",
+            "topic_focus": "How-to guides",
+            "video_count": 2
+          },
+          "afternoon": {
+            "time": "13:00 EST",
+            "content_type": "challenge",
+            "topic_focus": "Interactive challenge",
+            "video_count": 1
+          },
+          "evening": {
+            "time": "18:00 EST",
+            "content_type": "value_bomb",
+            "topic_focus": "Deep value",
+            "video_count": 1
+          }
+        },
+        "publishing_windows": [
+          {
+            "time": "10:00 EST",
+            "reason": "Mid-week learning surge"
+          },
+          {
+            "time": "18:30 EST",
+            "reason": "Evening engagement"
+          }
+        ],
+        "trend_focus": "hump_day_hacks"
+      },
+      "Thursday": {
+        "theme": "Community + Promise",
+        "focus": "Audience interaction + value delivery",
+        "daily_schedule": {
+          "morning": {
+            "time": "09:00 EST",
+            "content_type": "community",
+            "topic_focus": "Q&A responses",
+            "video_count": 2
+          },
+          "afternoon": {
+            "time": "13:00 EST",
+            "content_type": "value_bomb",
+            "topic_focus": "Promise fulfillment",
+            "video_count": 1
+          },
+          "evening": {
+            "time": "18:00 EST",
+            "content_type": "hook_driven",
+            "topic_focus": "Evening hook",
+            "video_count": 1
+          }
+        },
+        "publishing_windows": [
+          {
+            "time": "09:30 EST",
+            "reason": "Morning community check"
+          },
+          {
+            "time": "14:00 EST",
+            "reason": "Afternoon value delivery"
+          }
+        ],
+        "trend_focus": "thursday_thoughts"
+      },
+      "Friday": {
+        "theme": "Hook + Community",
+        "focus": "Engagement + fun content",
+        "daily_schedule": {
+          "morning": {
+            "time": "09:00 EST",
+            "content_type": "hook_driven",
+            "topic_focus": "Friday fun",
+            "video_count": 1
+          },
+          "afternoon": {
+            "time": "13:00 EST",
+            "content_type": "challenge",
+            "topic_focus": "Weekend challenge",
+            "video_count": 1
+          },
+          "evening": {
+            "time": "18:00 EST",
+            "content_type": "community",
+            "topic_focus": "Week wrap",
+            "video_count": 1
+          }
+        },
+        "publishing_windows": [
+          {
+            "time": "09:30 EST",
+            "reason": "Friday morning energy"
+          },
+          {
+            "time": "19:30 EST",
+            "reason": "Friday evening social scroll"
+          }
+        ],
+        "trend_focus": "friday_fun"
+      },
+      "Saturday": {
+        "theme": "Trend + Shock",
+        "focus": "Weekend entertainment + trends",
+        "daily_schedule": {
+          "morning": {
+            "time": "09:00 EST",
+            "content_type": "trend_sided",
+            "topic_focus": "Weekend trends",
+            "video_count": 2
+          },
+          "afternoon": {
+            "time": "13:00 EST",
+            "content_type": "hook_driven",
+            "topic_focus": "Saturday surprise",
+            "video_count": 1
+          },
+          "evening": {
+            "time": "18:00 EST",
+            "content_type": "trend_sided",
+            "topic_focus": "Evening entertainment",
+            "video_count": 1
+          }
+        },
+        "publishing_windows": [
+          {
+            "time": "10:00 EST",
+            "reason": "Saturday morning scroll"
+          },
+          {
+            "time": "20:00 EST",
+            "reason": "Saturday evening peak"
+          }
+        ],
+        "trend_focus": "weekend_entertainment"
+      }
+    },
+    "production_schedule": {
+      "buffer_day": "Saturday",
+      "review_day": "Sunday",
+      "content_batch_size": "5 videos per batch",
+      "quality_checkpoints": [
+        "Hook effectiveness (3-second retention)",
+        "Value delivery timing",
+        "CTA clarity",
+        "Thumbnail catchiness",
+        "Caption sync accuracy"
+      ]
+    },
+    "kpis": {
+      "daily_targets": {
+        "videos_produced": 5,
+        "total_views": 15000,
+        "new_subscribers": 75,
+        "engagement_rate": 0.08
+      },
+      "weekly_targets": {
+        "total_videos": 35,
+        "total_views": 100000,
+        "new_subscribers": 500,
+        "avg_retention": 0.55,
+        "top_performer_views": 25000
+      },
+      "monthly_targets": {
+        "total_videos": 150,
+        "total_views": 500000,
+        "new_subscribers": 2500,
+        "avg_subscriber_rate": 5,
+        "viral_short_target": 1
+      }
+    },
+    "content_pillar_distribution": {
+      "percentage_targets": {
+        "hook_driven": 30,
+        "value_bomb": 35,
+        "trend_sided": 25,
+        "community": 10
+      },
+      "weekly_breakdown": {
+        "hook_driven": ["Monday (1)", "Tuesday (1)", "Wednesday (0)", "Thursday (1)", "Friday (1)", "Saturday (1)", "Sunday (1)"],
+        "value_bomb": ["Monday (2)", "Tuesday (0)", "Wednesday (2)", "Thursday (1)", "Friday (0)", "Saturday (0)", "Sunday (2)"],
+        "trend_sided": ["Monday (0)", "Tuesday (2)", "Wednesday (0)", "Thursday (0)", "Friday (0)", "Saturday (2)", "Sunday (0)"],
+        "community": ["Monday (0)", "Tuesday (0)", "Wednesday (1)", "Thursday (2)", "Friday (1)", "Saturday (0)", "Sunday (1)"]
+      }
+    }
+  }
+}

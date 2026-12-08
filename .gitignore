@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.local
+*.key
+oauth-client-secret*.json
+client_secret*.json
+
+# Output artifacts (regenerable)
+output/
+
+# Dependencies
+node_modules/
+
+# OS junk
+Thumbs.db
+.DS_Store

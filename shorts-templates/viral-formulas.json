@@ -1,0 +1,99 @@
+{
+  "viral_shorts_formulas": {
+    "formula_1": {
+      "name": "The 7-Second Rule Breaker",
+      "description": "Contrarian statement + immediate proof",
+      "structure": {
+        "0:00": "Everyone says {conventional_wisdom}, but I do {contrarian_action}",
+        "0:01-0:03": "Visual: {before_state}",
+        "0:04-0:06": "Proof: {quick_data_or_demonstration}",
+        "0:07": "CTA: Try {action} and comment your results"
+      },
+      "best_for": ["controversial_tips", "life_hacks", "debunking"],
+      "estimated_length": "15 seconds"
+    },
+    "formula_2": {
+      "name": "The Micro-Tutorial",
+      "description": "Quick tip with visual demonstration",
+      "structure": {
+        "0:00": "Quick tip: {specific_technique}",
+        "0:01-0:03": "The problem: {problem_visual}",
+        "0:04-0:06": "The solution: {solution_demonstration}",
+        "0:07": "CTA: Save for later"
+      },
+      "best_for": ["how_to", "software_tips", "quick_hacks"],
+      "estimated_length": "10-15 seconds"
+    },
+    "formula_3": {
+      "name": "The Before/After Hook",
+      "description": "Transformation journey in fast motion",
+      "structure": {
+        "0:00": "Before: {struggling_state}",
+        "0:01-0:02": "Transition: {transformation_visual}",
+        "0:03-0:05": "The method: {3_point_solution}",
+        "0:06": "CTA: More like this? Subscribe"
+      },
+      "best_for": ["transformation", "results", "overcoming_obstacles"],
+      "estimated_length": "15 seconds"
+    },
+    "formula_4": {
+      "name": "The Single Fact Reveal",
+      "description": "One surprising fact with proof",
+      "structure": {
+        "0:00": "Did you know {surprising_fact}?",
+        "0:01-0:03": "Proof: {visual_evidence}",
+        "0:04-0:06": "Context: {why_it_matters}",
+        "0:07-0:09": "Application: {how_to_use}",
+        "0:10": "CTA: Know more facts? Subscribe"
+      },
+      "best_for": ["fun_facts", "educational", "did_you_know"],
+      "estimated_length": "15 seconds"
+    },
+    "formula_5": {
+      "name": "The Challenge",
+      "description": "Interactive engagement through challenge",
+      "structure": {
+        "0:00": "I bet you can't {challenge}",
+        "0:01-0:03": "Setup: {explanation}",
+        "0:04-0:06": "Attempt: {demonstration}",
+        "0:07-0:08": "Reveal: {solution}",
+        "0:09": "CTA: Can you beat this? Comment below"
+      },
+      "best_for": ["interactive_content", "challenges", "engagement_drives"],
+      "estimated_length": "20 seconds"
+    }
+  },
+  "audio_templates": {
+    "hook_audio": {
+      "style": "Upbeat, 2-3 notes",
+      "duration": "0:00-0:01",
+      "energy": 9
+    },
+    "transition_audio": {
+      "style": "Subtle whoosh or pop",
+      "duration": "Between sections",
+      "energy": 5
+    },
+    "cta_audio": {
+      "style": "Distinctive sound bite",
+      "duration": "0:02-0:03",
+      "energy": 7
+    }
+  },
+  "color_palette": {
+    "primary_colors": ["#FFD700", "#FF4500", "#00FFFF", "#FFFFFF"],
+    "accent_colors": ["#FF1493", "#7CFC00", "#FFA500", "#8A2BE2"],
+    "background_colors": ["#000000", "#1A1A1A", "#121212"],
+    "text_colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#AAAAAA",
+      "highlight": "#FFD700"
+    },
+    "font_requirements": {
+      "primary_font": "Sans-serif, bold",
+      "minimum_size": "72px",
+      "max_lines_per_screen": 3,
+      "position": "Safe zone (bottom third)"
+    }
+  }
+}
