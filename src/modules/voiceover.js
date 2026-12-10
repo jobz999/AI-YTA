@@ -4,7 +4,8 @@
  * Provider hierarchy (AI_SHORTS_PRODUCTION_WORKFLOW.md §2.1):
  *   1. ElevenLabs  — high-end, if ELEVENLABS_API_KEY set
  *   2. OpenAI TTS  — clean fallback, if OPENAI_API_KEY set
- *   3. Silent      — deterministic fallback: writes a silent track of exact
+ *   3. edge-tts    — free Microsoft TTS, no API key required
+ *   4. Silent      — deterministic fallback: writes a silent track of exact
  *                    target duration so the render pipeline still works E2E
  *                    without any API keys (CI / first run).
  *
@@ -25,12 +26,13 @@ import { writeJson, ensureDir } from '../core/store.js';
 const log = logger.child('voiceover');
 
 /** TTS providers in priority order. Env key gates each. */
-export const PROVIDER_ORDER = ['elevenlabs', 'openai', 'silent'];
+export const PROVIDER_ORDER = ['elevenlabs', 'openai', 'edge-tts', 'silent'];
 
 /** Voice ids per provider (one primary voice, never change it — §2.1). */
 const VOICES = {
   elevenlabs: { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel' },
   openai: { id: 'alloy', name: 'Alloy' },
+  'edge-tts': { id: 'en-US-AriaNeural', name: 'Aria' },
   silent: { id: 'none', name: 'Silent' },
 };
 
@@ -83,6 +85,21 @@ async function openaiTts(text, apiKey, voice) {
     return await res.buffer();
   } catch (e) {
     log.warn(`OpenAI TTS failed: ${e.message}`);
+    return null;
+  }
+}
+
+/** Generate via edge-tts (free Microsoft TTS). Returns a Buffer or null. */
+async function edgeTts(text, voice) {
+  try {
+    const { communicate } = await import('edge-tts');
+    const chunks = [];
+    for await (const chunk of communicate(text, voice.id)) {
+      if (chunk.type === 'audio') chunks.push(chunk.data);
+    }
+    return Buffer.concat(chunks);
+  } catch (e) {
+    log.warn(`edge-tts failed: ${e.message}`);
     return null;
   }
 }
@@ -148,9 +165,11 @@ export async function generateVoiceover(script, opts = {}) {
     audioBuf = await elevenlabsTts(fullText, config.env.elevenlabsApiKey, voice);
   } else if (provider === 'openai') {
     audioBuf = await openaiTts(fullText, config.env.openaiApiKey, voice);
+  } else if (provider === 'edge-tts') {
+    audioBuf = await edgeTts(fullText, voice);
   }
 
-  const ext = provider === 'silent' || !audioBuf ? 'wav' : 'mp3';
+  const ext = (provider === 'silent' || !audioBuf) ? 'wav' : 'mp3';
   const resolvedProvider = audioBuf ? provider : 'silent';
   const id = `vo_${script.id.replace(/^script-/, '')}`;
   const path = join(outDir, `${id}.${ext}`);
