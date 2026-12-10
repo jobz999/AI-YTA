@@ -5,9 +5,8 @@
  */
 
 import { Resvg } from '@resvg/resvg-js';
-import { createCanvas } from 'canvas';
 import { spawn } from 'child_process';
-import { writeFileSync, mkdirSync, existsSync, rmSync } from 'fs';
+import { writeFileSync, mkdirSync, existsSync, rmSync, readFile } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -361,9 +360,9 @@ export async function renderStickmanScene(sceneJson, opts = {}) {
   // Cleanup temp frames
   try { rmSync(tempDir, { recursive: true, force: true }); } catch {}
 
+  // Use readFile from the fs module (already imported at top)
   const mp4Buffer = await new Promise((resolve, reject) => {
-    const fs = await import('fs');
-    fs.readFile(outputPath, (err, data) => err ? reject(err) : resolve(data));
+    readFile(outputPath, (err, data) => err ? reject(err) : resolve(data));
   });
 
   return {

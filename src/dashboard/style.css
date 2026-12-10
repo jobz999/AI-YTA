@@ -1,0 +1,937 @@
+/* ==========================================================================
+   AI-YTA Dashboard - Isometric 3D Dollhouse Office Design
+   ========================================================================== */
+
+:root {
+  /* Grid dimensions */
+  --grid-cols: 4;
+  --grid-rows: 2;
+  --cell-w: 280px;
+  --cell-h: 200px;
+
+  /* Isometric projection angle (tan(30°) = 0.577) */
+  --iso-angle: 26.565deg;
+  --iso-perspective: 1200px;
+
+  /* Color palette per tool */
+  --c-surfer: #FF9800;
+  --c-runway: #607D8B;
+  --c-socialblade: #2196F3;
+  --c-whisper: #FFEB3B;
+  --c-canva: #E91E63;
+  --c-vidooly: #00BCD4;
+  --c-ga4: #9C27B0;
+  --c-vidooly2: #F44336;
+
+  /* Floor colors */
+  --floor-surfer: var(--c-surfer);
+  --floor-runway: var(--c-runway);
+  --floor-socialblade: var(--c-socialblade);
+  --floor-whisper: var(--c-whisper);
+  --floor-canva: var(--c-canva);
+  --floor-vidooly: var(--c-vidooly);
+  --floor-ga4: var(--c-ga4);
+  --floor-vidooly2: var(--c-vidooly2);
+
+  /* Bot colors */
+  --bot-surfer: #FFF8E1;
+  --bot-runway: #ECEFF1;
+  --bot-socialblade: #E3F2FD;
+  --bot-whisper: #FFFDE7;
+  --bot-canva: #FCE4EC;
+  --bot-vidooly: #E0F7FA;
+  --bot-ga4: #F3E5F5;
+  --bot-vidooly2: #FFEBEE;
+
+  /* Light colors for highlights */
+  --light-surfer: #FFD180;
+  --light-runway: #B0BEC5;
+  --light-socialblade: #90CAF9;
+  --light-whisper: #FFF59D;
+  --light-canva: #F48FB1;
+  --light-vidooly: #80DEEA;
+  --light-ga4: #CE93D8;
+  --light-vidooly2: #EF9A9A;
+
+  /* Dark colors for shadows */
+  --dark-surfer: #EF6C00;
+  --dark-runway: #455A64;
+  --dark-socialblade: #1565C0;
+  --dark-whisper: #F57F17;
+  --dark-canva: #C2185B;
+  --dark-vidooly: #00838F;
+  --dark-ga4: #7B1FA2;
+  --dark-vidooly2: #D32F2F;
+
+  /* Office colors */
+  --wall-color: #3A3A3A;
+  --desk-color: #5D4037;
+  --desk-light: #8D6E63;
+  --desk-dark: #4E342E;
+  --monitor-bg: #212121;
+  --monitor-border: #424242;
+  --wall-border: #555555;
+
+  /* UI */
+  --bubble-bg: rgba(255, 255, 255, 0.95);
+  --bubble-border: 1px solid #ccc;
+  --clock-face: #F5F5F5;
+  --clock-border: #757575;
+  --clock-number: #212121;
+  --pause-overlay: rgba(0, 0, 0, 0.5);
+  --bubble-arrow: #F5F5F5;
+
+  --robot-size: 48px;
+  --robot-face-size: 24px;
+  --robot-eye-size: 6px;
+  --robot-mouth-size: 12px;
+  --bubble-padding: 8px;
+}
+
+:root[data-theme="dark"] {
+  --wall-color: #2A2A2A;
+  --desk-color: #4E342E;
+  --desk-light: #6D4C41;
+  --desk-dark: #3E2723;
+  --monitor-bg: #212121;
+  --monitor-border: #424242;
+  --clock-face: #2A2A2A;
+  --clock-border: #555555;
+  --clock-number: #AAA;
+  --bubble-bg: rgba(0, 0, 0, 0.9);
+  --bubble-border: 1px solid #666;
+  --pause-overlay: rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   Reset and Base
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg-light);
+  color: #212121;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body[data-theme="dark"] {
+  background: var(--bg-dark);
+  color: #e0e0e0;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-light);
+  border-bottom: 1px solid #e0e0e0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+body[data-theme="dark"] header {
+  background: var(--bg-dark);
+  border-bottom: 1px solid #444;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+header button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+header button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: var(--bg-light);
+  perspective: var(--iso-perspective);
+  overflow-x: auto;
+}
+
+body[data-theme="dark"] main {
+  background: var(--bg-dark);
+}
+
+/* ==========================================================================
+   Isometric Dashboard Grid
+   ========================================================================== */
+#dashboard {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), var(--cell-w));
+  grid-template-rows: repeat(var(--grid-rows), var(--cell-h));
+  gap: 40px 60px;
+  width: 100%;
+  max-width: 1400px;
+  padding: 40px;
+  transform-style: preserve-3d;
+  transform: rotateX(-30deg);
+}
+
+/* ==========================================================================
+   Cell Container - 3D Office Room
+   ========================================================================== */
+.cell {
+  position: relative;
+  width: var(--cell-w);
+  height: var(--cell-h);
+  transform-style: preserve-3d;
+  perspective: var(--iso-perspective);
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.cell:hover {
+  transform: scale(1.03) rotateY(5deg) rotateX(2deg);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+/* ==========================================================================
+   Room Structure - Floor, Walls, Ceiling
+   ========================================================================== */
+
+/* Base room container for 3D structure */
+.room {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+}
+
+/* Floor - isometric plane */
+.room .floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    135deg,
+    var(--floor-color-dark, #3a3a3a) 0%,
+    var(--floor-color, #5a5a5a) 50%,
+    var(--floor-color-dark, #3a3a3a) 100%
+  );
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 0 0 16px 16px;
+  transform: rotateX(-90deg) translateZ(-32px);
+  transform-style: preserve-3d;
+  z-index: 0;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.2);
+  background-clip: padding-box;
+}
+
+/* Wall - front face */
+.room .wall-front {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(180deg,
+    var(--wall-color) 0%,
+    var(--wall-color-dark, #2a2a2a) 100%);
+  border-left: 2px solid var(--wall-border);
+  border-right: 2px solid var(--wall-border);
+  border-radius: 16px 16px 0 0;
+  transform: rotateX(90deg) translateZ(-32px);
+  z-index: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Wall - left face (side) */
+.room .wall-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 180px;
+  height: 100%;
+  background: linear-gradient(225deg,
+    var(--wall-color) 0%,
+    var(--wall-color-dark, #2a2a2a) 100%);
+  border-top: 2px solid var(--wall-border);
+  border-bottom: 2px solid var(--wall-border);
+  border-radius: 16px 0 0 16px;
+  transform: rotateY(-45deg) rotateX(-30deg) translateZ(-32px);
+  z-index: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Ceiling - top face */
+.room .ceiling {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  background: linear-gradient(180deg,
+    var(--wall-color-dark, #2a2a2a) 0%,
+    var(--wall-color) 100%);
+  border-radius: 16px 16px 0 0;
+  transform: rotateX(90deg) translateZ(12px);
+  z-index: 2;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Floor color per tool */
+.room.robot-surfer .floor { --floor-color: var(--floor-surfer); --floor-color-dark: #795548; }
+.room.robot-runway .floor { --floor-color: var(--floor-runway); --floor-color-dark: #455A64; }
+.room.robot-socialblade .floor { --floor-color: var(--floor-socialblade); --floor-color-dark: #0D47A1; }
+.room.robot-whisper .floor { --floor-color: var(--floor-whisper); --floor-color-dark: #E65100; }
+.room.robot-canva .floor { --floor-color: var(--floor-canva); --floor-color-dark: #880E4F; }
+.room.robot-vidooly .floor { --floor-color: var(--floor-vidooly); --floor-color-dark: #004D40; }
+.room.robot-ga4 .floor { --floor-color: var(--floor-ga4); --floor-color-dark: #4A148C; }
+.room.robot-vidooly2 .floor { --floor-color: var(--floor-vidooly2); --floor-color-dark: #B71C1C; }
+
+/* Wall color per tool */
+.room.robot-surfer .wall-front,
+.room.robot-surfer .wall-left { --wall-color: var(--desk-surfer, #5D4037); --wall-color-dark: #3E2723; }
+.room.robot-runway .wall-front,
+.room.robot-runway .wall-left { --wall-color: #424242; --wall-color-dark: #303030; }
+.room.robot-socialblade .wall-front,
+.room.robot-socialblade .wall-left { --wall-color: #3a5278; --wall-color-dark: #2d3e55; }
+.room.robot-whisper .wall-front,
+.room.robot-whisper .wall-left { --wall-color: #FFD180; --wall-color-dark: #FF9800; }
+.room.robot-canva .wall-front,
+.room.robot-canva .wall-left { --wall-color: #F48FB1; --wall-color-dark: #E91E63; }
+.room.robot-vidooly .wall-front,
+.room.robot-vidooly .wall-left { --wall-color: #80DEEA; --wall-color-dark: #00838F; }
+.room.robot-ga4 .wall-front,
+.room.robot-ga4 .wall-left { --wall-color: #CE93D8; --wall-color-dark: #7B1FA2; }
+.room.robot-vidooly2 .wall-front,
+.room.robot-vidooly2 .wall-left { --wall-color: #EF9A9A; --wall-color-dark: #D32F2F; }
+
+/* ==========================================================================
+   Robot Pixel-Art Design
+   ========================================================================== */
+.robot {
+  width: var(--robot-size);
+  height: var(--robot-size);
+  position: relative;
+  background: var(--bot-orange, var(--c-surfer));
+  border-radius: 6px;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.25),
+    inset 0 0 8px rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transform: translateZ(80px);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.cell:hover .robot {
+  transform: translateZ(90px) scale(1.1);
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, 0.35),
+    inset 0 0 12px rgba(255, 255, 255, 0.15);
+}
+
+/* Robot color variants */
+.robot-surfer { background: var(--bot-surfer); }
+.robot-runway { background: var(--bot-runway); }
+.robot-socialblade { background: var(--bot-socialblade); }
+.robot-whisper { background: var(--bot-whisper); }
+.robot-canva { background: var(--bot-canva); }
+.robot-vidooly { background: var(--bot-vidooly); }
+.robot-ga4 { background: var(--bot-ga4); }
+.robot-vidooly2 { background: var(--bot-vidooly2); }
+
+/* Robot base body - pixel-art style block */
+.robot .body {
+  position: absolute;
+  width: 32px;
+  height: 24px;
+  background: currentColor;
+  border-radius: 4px;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Robot head */
+.robot .head {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  background: currentColor;
+  border-radius: 4px;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Robot face - pixel-art mask */
+.robot .face {
+  position: absolute;
+  width: var(--robot-face-size);
+  height: var(--robot-face-size);
+  background: #000;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  box-shadow: 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+/* Robot eyes - pixel style */
+.robot .eye {
+  position: absolute;
+  width: var(--robot-eye-size);
+  height: 6px;
+  background: #FFF;
+  border-radius: 50%;
+  top: 42%;
+  left: 35%;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.robot .eye.right {
+  left: 65%;
+}
+
+/* Robot mouth */
+.robot .mouth {
+  position: absolute;
+  width: var(--robot-mouth-size);
+  height: 6px;
+  background: #FFF;
+  border-radius: 3px;
+  top: 55%;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.robot .mouth.active {
+  opacity: 1;
+}
+
+/* Robot antenna/hair */
+.robot::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 12px;
+  background: var(--light-orange, #FFB74D);
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+}
+
+.robot::after {
+  content: '';
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 8px;
+  background: var(--light-orange, #FFB74D);
+  border-radius: 6px;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   Office Furniture
+   ========================================================================== */
+.desk {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 16px;
+  background: var(--desk-color);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 5;
+  transform-origin: center bottom;
+  transform: translateX(-50%) translateZ(12px);
+}
+
+.desk::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 96px;
+  height: 10px;
+  background: var(--desk-light);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.desk::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  width: 12px;
+  height: 8px;
+  background: var(--desk-dark);
+  border-radius: 2px;
+}
+
+/* Monitor - sits on desk */
+.monitor {
+  position: absolute;
+  top: -48px;
+  left: 50%;
+  transform: translate(-50%, -30%);
+  width: 72px;
+  height: 38px;
+  background: var(--monitor-bg);
+  border: 2px solid var(--monitor-border);
+  border-radius: 8px 8px 2px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  z-index: 6;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    inset 0 0 8px rgba(0, 0, 0, 0.4);
+  transform: translateX(-50%) translateZ(20px);
+}
+
+.monitor::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, #333 0%, #555 100%);
+  border-radius: 8px 8px 0 0;
+}
+
+/* Monitor screen highlight */
+.monitor::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  width: 60px;
+  height: 26px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  border-radius: 4px;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Furniture base */
+.furniture {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--furniture-bg, #E0E0E0);
+  border: 1px solid var(--furniture-border, #BDBDBD);
+  border-radius: 3px;
+  z-index: 7;
+  pointer-events: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.furniture::before {
+  content: attr(data-label);
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  color: #666;
+  font-family: monospace;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.furniture::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 2px;
+  background: var(--desk-dark, #3E2723);
+  border-radius: 2px;
+}
+
+/* Coffee cup */
+.coffee {
+  top: 16px;
+  left: 12px;
+}
+
+.coffee::before {
+  content: '☕';
+  font-size: 12px;
+  filter: dropShadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
+
+/* Plant */
+.plant {
+  top: 68px;
+  right: 12px;
+}
+
+.plant::before {
+  content: '🌿';
+  font-size: 14px;
+  filter: dropShadow(0 1px 1px rgba(0, 0, 0, 0.3));
+  animation: sway 3s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: translateX(0) rotate(-2deg); }
+  50% { transform: translateX(0) rotate(2deg); }
+}
+
+/* Clock */
+.clock {
+  top: 16px;
+  left: 72%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--clock-border);
+  background: var(--clock-face);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clock-number);
+  font-weight: bold;
+  font-size: 10px;
+  pointer-events: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transform: translateZ(16px);
+}
+
+/* Tick marks on clock */
+.clock::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 1px;
+  height: 6px;
+  background: var(--clock-number);
+  transform: translateX(-50%);
+}
+
+/* ==========================================================================
+   Speech Bubble
+   ========================================================================== */
+.cell .bubble {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: var(--bubble-bg);
+  border: var(--bubble-border);
+  border-radius: 12px;
+  padding: var(--bubble-padding) 10px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  z-index: 20;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeInUp 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  max-width: 180px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.cell .bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px 8px 0;
+  border-style: solid;
+  border-color: var(--bubble-bg) transparent transparent transparent;
+}
+
+/* ==========================================================================
+   Tooltip
+   ========================================================================== */
+.cell .tooltip {
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.9);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  max-width: 200px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.cell:hover .tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+.cell .tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px 6px 0;
+  border-style: solid;
+  border-color: rgba(0, 0, 0, 0.9) transparent transparent transparent;
+}
+
+/* ==========================================================================
+   Pause Button
+   ========================================================================== */
+.cell .pause-btn {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  z-index: 15;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #777;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.cell .pause-btn:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.cell .pause-btn:active {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   Pause Overlay
+   ========================================================================== */
+.cell.paused .pause-overlay {
+  opacity: var(--pause-overlay);
+  pointer-events: auto;
+}
+
+.pause-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--pause-overlay);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 8;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   Missing API Key Badge
+   ========================================================================== */
+.cell .badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid red;
+  pointer-events: none;
+  z-index: 30;
+  display: none;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.cell .badge.visible {
+  display: block;
+  background: red;
+  border-color: #ff5252;
+  box-shadow: 0 0 8px #ff5252;
+}
+
+/* ==========================================================================
+   Theme Toggle Button
+   ========================================================================== */
+#theme-toggle {
+  background: none;
+  border: 1px solid #777;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+body[data-theme="dark"] #theme-toggle {
+  border-color: #999;
+}
+
+#theme-toggle:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* ==========================================================================
+   Snapshot Button
+   ========================================================================== */
+#snapshot-btn {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  background: var(--primary-blue);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+#snapshot-btn:hover {
+  background: #1976d2;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+#snapshot-btn:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   Media Queries
+   ========================================================================== */
+@media (max-width: 1200px) {
+  :root {
+    --cell-w: 240px;
+    --cell-h: 180px;
+  }
+
+  #dashboard {
+    gap: 30px 40px;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --cell-w: 200px;
+    --cell-h: 150px;
+  }
+
+  #dashboard {
+    gap: 20px;
+    padding: 16px;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .cell {
+    width: 180px;
+    height: 135px;
+  }
+
+  .robot {
+    --robot-size: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .robot,
+  .bubble,
+  .tooltip {
+    transition: none;
+  }
+
+  .plant {
+    animation: none;
+  }
+}

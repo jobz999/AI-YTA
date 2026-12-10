@@ -301,11 +301,58 @@ program
   });
 
 // ---------------------------------------------------------------------------
-// setup
+// review (human approval gate)
+// ---------------------------------------------------------------------------
+
+program
+  .command('review')
+  .description('human review gate: approve rendered videos before publish')
+  .option('--auto-approve', 'skip confirmation, auto-approve all pending')
+  .action(async (opts) => {
+    const { reviewPending } = await import('./review.js');
+    await reviewPending({ autoApprove: opts.autoApprove });
+  });
+
+// ---------------------------------------------------------------------------
+// daily (orchestrator)
+// ---------------------------------------------------------------------------
+
+program
+  .command('daily')
+  .description('run the full what-if daily pipeline')
+  .option('-c, --count <n>', 'how many videos', parseInt, 1)
+  .option('--arc <type>', 'script arc: wonder_dread | value_bomb', 'wonder_dread')
+  .option('--dry-run', 'skip render/render/qa, just plan')
+  .action(async (opts) => {
+    const { runDaily } = await import('./daily.js');
+    await runDaily({
+      count: opts.count,
+      arc: opts.arc,
+      dryRun: opts.dryRun,
+      limit: opts.count,
+    });
+  });
+
+// ---------------------------------------------------------------------------
+// setup (interactive OAuth setup for all platforms)
 // ---------------------------------------------------------------------------
 
 program
   .command('setup')
+  .description('interactive OAuth setup for YouTube, TikTok, Meta')
+  .argument('[platform]', 'which platform: youtube | tiktok | meta | all')
+  .action(async (platform) => {
+    const { main } = await import('../setup/index.js');
+    const args = platform ? [platform] : [];
+    await main(args);
+  });
+
+// ---------------------------------------------------------------------------
+// legacy setup (directory creation + status check)
+// ---------------------------------------------------------------------------
+
+program
+  .command('setup:dirs')
   .description('create output dirs, verify ffmpeg, report API-key status')
   .action(async () => {
     const { ensureDir } = await import('../core/store.js');

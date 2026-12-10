@@ -85,6 +85,9 @@ export const HOOK_PATTERNS = {
   forbidden_demo: 'This AI does what ${premium_tool} charges $${price} for. Free.',
   mistake_callout: "You're using AI wrong. Here's the fix.",
   challenge_proof: 'I gave AI my entire ${task}. Watch.',
+  // What-If hooks: question-led, ≤12 words, no tool names
+  whatif_collapse: 'What if ${fact}? The answer changes everything.',
+  whatif_mirror: 'You would have survived. Everyone says that.',
 };
 
 // ---------------------------------------------------------------------------
@@ -167,9 +170,24 @@ const SECTION_WEIGHTS = [
   { label: 'cta', weight: 0.08 },
 ];
 
-/** Allocate integer seconds per section that sum to `duration`. */
-export function allocateTiming(durationSeconds) {
-  const secs = SECTION_WEIGHTS.map(({ label, weight }) => ({
+// ---------------------------------------------------------------------------
+// What-If wonder→dread section weights (60s Shorts)
+// ---------------------------------------------------------------------------
+const SECTION_WEIGHTS_WHATIF = [
+  { label: 'wonder', weight: 0.12 },
+  { label: 'turn', weight: 0.10 },
+  { label: 'dread', weight: 0.55 },
+  { label: 'mirror', weight: 0.10 },
+  { label: 'verdict', weight: 0.13 },
+];
+
+/** Allocate integer seconds per section that sum to `duration`.
+ *  Falls back to SECTION_WEIGHTS (25s) if arc !== 'wonder_dread'; otherwise
+ *  uses SECTION_WEIGHTS_WHATIF (60s wonder→dread).
+ */
+export function allocateTiming(durationSeconds, arc = 'value_bomb') {
+  const weights = arc === 'wonder_dread' ? SECTION_WEIGHTS_WHATIF : SECTION_WEIGHTS;
+  const secs = weights.map(({ label, weight }) => ({
     label,
     dur: Math.max(2, Math.round(durationSeconds * weight)),
   }));
@@ -198,47 +216,83 @@ export function allocateTiming(durationSeconds) {
  * Build body copy per section from the idea's own material.
  * Deterministic: same idea → same script.
  */
-function templateBody(idea, hookText, timing, targetWords) {
+function templateBody(idea, hookText, timing, targetWords, arc = 'value_bomb') {
   const seed = (idea.scriptSeed || '').trim();
   const tool = extractTool(`${idea.title} ${idea.format} ${idea.scriptSeed}`);
   const titleWords = idea.title.replace(/["“”]/g, '').split(/\s+/);
 
-  const bodies = {
-    hook: hookText,
-    setup:
-      seed ||
-      `Here is the fastest way to pull off ${titleWords.slice(0, 4).join(' ').toLowerCase()} — no paid plan needed.`,
-    main:
-      `Step one: open ${tool} and drop in your raw idea. ` +
-      `Step two: use the prompt on screen — it forces the output into a usable draft. ` +
-      `Step three: export it and you are done before your coffee cools.`,
-    reaction:
-      `The crazy part? The free version did this — the one people pay ${PLACEHOLDER_DEFAULTS.amount} dollars a month for didn't.`,
-    cta: `Follow for one free tool every day. Comment "AI" and I'll send the list.`,
-  };
+  let bodies = {};
 
-  // Curiosity loop: the hook poses it, the reaction closes it just before CTA.
-  if (!/\?/.test(bodies.hook) && !/watch|here/i.test(bodies.hook)) {
-    bodies.reaction = `And that's the part nobody tells you — the free version wins.`;
+  if (arc === 'wonder_dread') {
+    // Wonder→Dread arc assembly from pre-approved facts
+    const facts = idea.facts || ['']; // facts from vault
+    const factCount = Math.max(1, Math.min(facts.length, 3)); // 1-3 facts in dread
+
+    // Assemble sections in wonder→dread order
+    bodies = {
+      wonder: hookText || `What if ${idea.facts?.[0] || 'this happens'}?`,
+      turn: `So we tried it. ${facts.length > 0 ? `On ${facts[0]} first.` : ''}`,
+      dread: facts.slice(0, factCount).map((f, i) => {
+        const escalation = ['mild', 'severe', 'deadly'][i] || 'moderate';
+        return `${escalation}: ${f}`;
+      }).join(' | '),
+      mirror: `You will be fine. ${idea.verdict || 'Everyone says that.'}`,
+      verdict: idea.verdict || 'VERDICT: COMPLETE',
+    };
+  } else {
+    // Original template mode
+    bodies = {
+      hook: hookText,
+      setup:
+        seed ||
+        `Here is the fastest way to pull off ${titleWords.slice(0, 4).join(' ').toLowerCase()} — no paid plan needed.`,
+      main:
+        `Step one: open ${tool} and drop in your raw idea. ` +
+        `Step two: use the prompt on screen — it forces the output into a usable draft. ` +
+        `Step three: export it and you are done before your coffee cools.`,
+      reaction:
+        `The crazy part? The free version did this — the one people pay ${PLACEHOLDER_DEFAULTS.amount} dollars a month for didn't.`,
+      cta: `Follow for one free tool every day. Comment "AI" and I'll send the list.`,
+    };
+
+    // Curiosity loop: the hook poses it, the reaction closes it just before CTA.
+    if (!/\?/.test(bodies.hook) && !/watch|here/i.test(bodies.hook)) {
+      bodies.reaction = `And that's the part nobody tells you — the free version wins.`;
+    }
   }
 
-  // Word-budget fitting: trim the main beat if we overshoot the 75-word cap.
-  let text = `${bodies.hook} ${bodies.setup} ${bodies.main} ${bodies.reaction} ${bodies.cta}`;
-  let wc = countWords(text);
-  while (wc > targetWords.max) {
-    const shortened = bodies.main.replace(/\s*Step three:[^.]*(\.|$)/i, '');
-    if (shortened === bodies.main) break; // can't trim further
-    bodies.main = shortened;
-    text = `${bodies.hook} ${bodies.setup} ${bodies.main} ${bodies.reaction} ${bodies.cta}`;
-    wc = countWords(text);
+  // Word-budget fitting
+  let allText;
+  if (arc === 'wonder_dread') {
+    allText = `${bodies.wonder} ${bodies.turn} ${bodies.dread} ${bodies.mirror} ${bodies.verdict}`;
+  } else {
+    allText = `${bodies.hook} ${bodies.setup} ${bodies.main} ${bodies.reaction} ${bodies.cta}`;
+  }
+  let wc = countWords(allText);
+  if (arc !== 'wonder_dread') {
+    while (wc > targetWords.max) {
+      const shortened = bodies.main.replace(/\s*Step three:[^.]*(\.|$)/i, '');
+      if (shortened === bodies.main) break; // can't trim further
+      bodies.main = shortened;
+      allText = `${bodies.hook} ${bodies.setup} ${bodies.main} ${bodies.reaction} ${bodies.cta}`;
+      wc = countWords(allText);
+    }
   }
 
   // Map back to timed sections
+  const sectionLabels = arc === 'wonder_dread'
+    ? ['wonder', 'turn', 'dread', 'mirror', 'verdict']
+    : ['hook', 'setup', 'main', 'reaction', 'cta'];
+
   return timing.map(({ label, start, end }) => ({
     label,
     start,
     end,
-    text: bodies[label] || '',
+    text: arc === 'wonder_dread' ? (
+      // Extract the right section's text from the assembled string
+      // This is a simplification; full parser would split on delimiters
+      bodies[label] || ''
+    ) : bodies[label] || '',
     visual: sectionVisual(label, idea),
   }));
 }
@@ -335,7 +389,7 @@ export async function buildScript(idea, opts = {}) {
   const archetype = opts.archetype || clusterHooks[0];
   const hookText = fillHookPattern(archetype, idea);
 
-  const timing = allocateTiming(duration);
+  const timing = allocateTiming(duration, opts.arc);
   const budget = wordBudget(duration);
 
   let sections = null;
@@ -344,10 +398,13 @@ export async function buildScript(idea, opts = {}) {
     sections = await llmBody(idea, hookText, timing, budget);
     if (sections) source = 'openai';
   }
-  if (!sections) sections = templateBody(idea, hookText, timing, budget);
+  if (!sections) sections = templateBody(idea, hookText, timing, budget, opts.arc);
 
   const allText = sections.map((s) => s.text).join(' ');
   const wordCount = countWords(allText);
+
+  const arc = opts.arc || 'value_bomb';
+  const verdict = arc === 'wonder_dread' ? (idea.verdict || 'VERDICT: COMPLETE') : '';
 
   return {
     id: `script-${shortId(idea.id)}`,
@@ -358,13 +415,13 @@ export async function buildScript(idea, opts = {}) {
     cluster: idea.cluster,
     formula,
     hookArchetype: archetype,
-    hook: { text: hookText, archetype, visual: sectionVisual('hook', idea) },
+    hook: { text: hookText, archetype, visual: sectionVisual(arc === 'wonder_dread' ? 'wonder' : 'hook', idea) },
     duration,
     wordCount,
     wordBudget: budget,
     inBudget: wordCount >= budget.min && wordCount <= budget.max,
     sections,
-    cta: sections.find((s) => s.label === 'cta')?.text || '',
+    cta: sections.find((s) => s.label === (arc === 'wonder_dread' ? 'verdict' : 'cta'))?.text || '',
     cutPlan: cutPlanFor(duration),
     captions: {
       style: config.captions?.style || 'kinetic-pop',
@@ -372,6 +429,8 @@ export async function buildScript(idea, opts = {}) {
     },
     broll: sections.map((s) => ({ label: s.label, start: s.start, end: s.end, visual: s.visual })),
     source,
+    arc,
+    verdict,
     createdAt: new Date().toISOString(),
   };
 }

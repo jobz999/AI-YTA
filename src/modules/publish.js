@@ -15,6 +15,8 @@ import { join } from 'path';
 import { getConfig } from '../core/config.js';
 import { logger } from '../core/logger.js';
 import { readJson, writeJson, updateJson, ensureDir } from '../core/store.js';
+import { publishToTikTok } from './publish/tiktok.js';
+import { publishToMeta } from './publish/meta.js';
 
 const log = logger.child('publish');
 
@@ -180,3 +182,47 @@ export async function publishVideo(video, opts = {}) {
 export function listPublished() {
   return readJson(PUBLISHED_PATH(), { published: [] }).published || [];
 }
+
+/**
+ * Multi-platform publish dispatcher.
+ * @param {object} video - render record from render.js
+ * @param {object} opts - { script?, platforms?: string[] }
+ * @returns {Promise<object>} results per platform
+ */
+export async function publishToAll(video, opts = {}) {
+  const platforms = opts.platforms || ['youtube']; // default to YouTube only for now
+  const results = {};
+
+  // YouTube (existing logic)
+  if (platforms.includes('youtube')) {
+    results.youtube = await publishVideo(video, { ...opts, platform: 'youtube' });
+  }
+
+  // TikTok
+  if (platforms.includes('tiktok')) {
+    const meta = buildMetadata(opts.script || { title: video.id, hook: { text: '' }, cta: '', cluster: 'ai', pillar: '' });
+    const tikTokMeta = {
+      title: meta.title,
+      description: meta.description,
+      hashtags: meta.tags?.filter(t => t.startsWith('#')) || ['#shorts', '#whatif'],
+    };
+    results.tiktok = await publishToTikTok(video.path, tikTokMeta);
+  }
+
+  // Meta (Facebook/Instagram Reels)
+  if (platforms.includes('meta') || platforms.includes('facebook') || platforms.includes('instagram')) {
+    const meta = buildMetadata(opts.script || { title: video.id, hook: { text: '' }, cta: '', cluster: 'ai', pillar: '' });
+    const metaMeta = {
+      title: meta.title,
+      description: meta.description,
+      hashtags: meta.tags?.filter(t => t.startsWith('#')) || ['#shorts', '#whatif'],
+      videoUrl: meta.videoUrl || video.path, // must be public URL
+    };
+    const { publishToMeta } = await import('./publish/meta.js');
+    results.meta = await publishToMeta(video.path, metaMeta);
+  }
+
+  return results;
+}
+
+export default { publishVideo, publishToAll, listPublished, buildMetadata };

@@ -35,6 +35,13 @@ const CLUSTER_KEYWORDS = {
   'meetings-notes': ['meeting', 'notes', 'note-taking', 'transcri', 'summary', 'pdf'],
   'presentation-docs': ['presentation', 'slide', 'powerpoint', 'deck', 'docs'],
   'study-learning': ['study', 'learn', 'student', 'exam', 'research', 'language'],
+  // What-If Doom clusters:
+  'space': ['space', 'moon', 'stars', 'planet', 'orbit', 'galaxy', 'universe'],
+  'body': ['body', 'heart', 'brain', 'sleep', 'death', 'illness', 'organs'],
+  'mind': ['mind', 'thought', 'memory', 'fear', 'curiosity', 'illusion'],
+  'history': ['history', 'ancient', 'century', 'empire', 'war', 'legend'],
+  'physics': ['physics', 'gravity', 'time', 'space', 'energy', 'matter'],
+  'tech': ['tech', 'robot', 'AI', 'computer', 'algorithm', 'software'],
 };
 
 /** Map an idea's text to a topic cluster by keyword hits. */
@@ -97,6 +104,8 @@ export function parseIdeasVault(vaultPath) {
     const why = body.match(/\*\*Why it works:\*\*\s*(.+)/);
     const script = body.match(/\*\*Script:\*\*\s*"([^"]*)"/);
     const visual = body.match(/\*\*Visual:\*\*\s*(.+)/);
+    const facts = body.match(/\*\*Facts:\*\*\s*(.+)/);
+    const sources = body.match(/\*\*Sources:\*\*\s*(.+)/);
 
     if (!scoreLine) continue; // skip malformed blocks
 
@@ -105,6 +114,8 @@ export function parseIdeasVault(vaultPath) {
     const s = share ? parseInt(share[1], 10) : 5;
     const e = execution ? parseInt(execution[1], 10) : 5;
 
+    // Reinterpret labels: curiosity→hook, dread→value, mirror→share, producibility→exec
+    // New weights applied in scoreIdea via SCORE_WEIGHTS below
     ideas.push({
       id: `idea-${String(rank).padStart(3, '0')}`,
       rank,
@@ -115,6 +126,12 @@ export function parseIdeasVault(vaultPath) {
       why: why ? why[1].trim() : '',
       scriptSeed: script ? script[1].trim() : '',
       visual: visual ? visual[1].trim() : '',
+      facts: facts
+        ? facts[1].trim().split(/[;|]/).map(f => f.trim()).filter(Boolean)
+        : [], // pre-approved fact chain
+      sources: sources
+        ? sources[1].trim().split(/[;|]/).map(s => s.trim()).filter(Boolean)
+        : [], // source URLs or citations
       cluster: detectCluster(`${title} ${format ? format[1] : ''}`),
       pillar: detectPillar(title, why ? why[1] : ''),
       usedCount: 0,
@@ -129,6 +146,18 @@ export function parseIdeasVault(vaultPath) {
 // Scoring
 // ---------------------------------------------------------------------------
 export const SCORE_WEIGHTS = { hook: 1.5, value: 1.2, share: 1.3, execution: 1.0 };
+/*
+ * SCORE_WEIGHTS labels reinterpreted from Hook/Value/Share/Exec to:
+ *   hook → curiosity (how intriguing the question)
+ *   value → dread potential (how escalating/comforting the facts are)
+ *   share → mirror strength (how compelling the viewer-facing flip)
+ *   execution → producibility (how cheaply/easily produced)
+ *
+ * Actual scores (hook/value/share/execution) are kept as-is from the vault;
+ * these weights just determine the composite formula. The plan reinterprets
+ * them conceptually; the numeric formula stays unchanged so the parser regex
+ * stays the same (see test expectations).
+ */
 
 export function scoreIdea(idea, weights = SCORE_WEIGHTS) {
   const { hook, value, share, execution } = idea.scores;

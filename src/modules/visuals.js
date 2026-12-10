@@ -20,6 +20,8 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import { getConfig } from '../core/config.js';
 import { logger } from '../core/logger.js';
+import { scriptToSceneJson, hasStickmanInBodyScenes } from '../modules/visuals/script-to-scene.js';
+import { renderStickmanScene } from '../modules/visuals/stickman-render.mjs';
 import { writeJson, ensureDir } from '../core/store.js';
 
 const log = logger.child('visuals');
@@ -128,8 +130,94 @@ function placeholderText(label, script) {
  * Shot shape: { label, start, end, durSec, type, asset, placeholder,
  *               gradient, text, visual }
  */
-export function buildShotList(script, opts = {}) {
+export async function buildShotList(script, opts = {}) {
   const config = getConfig();
+
+  // What-if wonder→dread path (Task 6): if arc === 'wonder_dread', map script → scenes → stickman render
+  if (script.arc === 'wonder_dread') {
+    const sceneJson = scriptToSceneJson(script);
+    if (!hasStickmanInBodyScenes(sceneJson)) {
+      log.warn('What-if script missing stickman in body scenes; falling back to gradient placeholders');
+    }
+
+    const totalSections = sceneJson.scenes?.length || 0;
+    const shots = [];
+
+    for (let i = 0; i < (sceneJson.duration || 0); i++) {
+      // One shot per ~4s section; or render each scene individually
+      const sceneIdx = i % (sceneJson.scenes?.length || 1);
+      const scene = sceneJson.scenes?.[sceneIdx];
+      if (!scene) break;
+
+      let asset = null;
+      if (opts.useLibrary !== false) {
+        const result = await renderStickmanScene(
+          { scenes: [scene] },
+          { style: sceneJson.style || 'stick', duration: 4, fps: 15 }
+        );
+        if (result.mp4 && result.mp4.length > 50000) {
+          asset = result.mp4;
+        }
+      }
+
+      const gradient = !asset ? pickGradient(`${script.id}:scene-${i}`) : null;
+      const type = asset ? 'stickman-scene' : 'placeholder';
+
+      shots.push({
+        label: scene?.type || 'wonder',
+        start: i * 4,
+        end: (i + 1) * 4,
+        durSec: 4,
+        type,
+        asset,
+        placeholder: !asset,
+        gradient,
+        text: scene?.bubbles?.[0]?.text || script.verdict || '',
+        visual: scene?.visual || '',
+      });
+    }
+
+    // Add verdict-stamp end card
+    shots.push({
+      label: 'verdict',
+      start: (sceneJson.duration || totalSections * 4) - 5,
+      end: sceneJson.duration || totalSections * 4,
+      durSec: 5,
+      type: 'verdict-stamp',
+      asset: null,
+      placeholder: true,
+      gradient: pickGradient(`${script.id}:verdict`),
+      text: script.verdict || 'VERDICT: COMPLETE',
+      visual: 'VERDICT: ' + (script.verdict || 'COMPLETE'),
+    });
+
+    // Build the full shot list record
+    const mix = {
+      stickman: shots.filter((s) => s.type === 'stickman-scene').length,
+      verdict: shots.filter((s) => s.type === 'verdict-stamp').length,
+      placeholder: shots.filter((s) => s.placeholder).length,
+    };
+
+    const record = {
+      id: script.id.replace(/^script-/, 'shots-'),
+      scriptId: script.id,
+      ideaId: script.ideaId,
+      cluster: script.cluster,
+      duration: script.duration || (sceneJson.duration || shots.length * 4),
+      mix,
+      shots,
+      createdAt: new Date().toISOString(),
+    };
+
+    const outDir = opts.outDir || join(config.paths.output_dir, 'visuals');
+    ensureDir(outDir);
+    const outPath = join(outDir, `${record.id}.json`);
+    writeJson(outPath, record);
+    log.info(`Shot list ${record.id}: ${shots.length} shots (stickman ${mix.stickman} / verdict ${mix.verdict} / placeholder ${mix.placeholder})`);
+    return record;
+  }
+
+  // Original path (unchanged)
   const types = assignShotTypes(script.sections);
   const shots = script.sections.map((s, i) => {
     const type = types[i];
