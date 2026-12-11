@@ -9,9 +9,13 @@ import { spawn } from 'child_process';
 import { writeFileSync, mkdirSync, existsSync, rmSync, readFile } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import ffmpegStatic from 'ffmpeg-static';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..', '..');
+
+// Resolve ffmpeg binary: prefer FFMPEG_BIN env, then bundled ffmpeg-static, then PATH
+const FFMPEG_BIN = process.env.FFMPEG_BIN || ffmpegStatic || 'ffmpeg';
 
 // Character SVG definitions - stickman and flat styles
 const CHARACTER_SVGS = {
@@ -337,7 +341,7 @@ export async function renderStickmanScene(sceneJson, opts = {}) {
   const framePattern = join(tempDir, 'frame_%05d.png');
 
   await new Promise((resolve, reject) => {
-    const ffmpeg = spawn('ffmpeg', [
+    const ffmpeg = spawn(FFMPEG_BIN, [
       '-y',
       '-framerate', String(fps),
       '-i', framePattern,
@@ -394,7 +398,7 @@ export async function renderStickmanScenes(sceneJson, opts = {}) {
 
     const outputPath = join(PROJECT_ROOT, 'output', 'visuals', `stickman_final_${Date.now()}.mp4`);
     await new Promise((resolve, reject) => {
-      const ffmpeg = spawn('ffmpeg', [
+      const ffmpeg = spawn(FFMPEG_BIN, [
         '-y',
         '-f', 'concat',
         '-safe', '0',

@@ -22,7 +22,8 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/youtube-automation-agent/"
-    ]
+    ],
+    "transform": {}
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

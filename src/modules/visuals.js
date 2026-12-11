@@ -140,56 +140,62 @@ export async function buildShotList(script, opts = {}) {
       log.warn('What-if script missing stickman in body scenes; falling back to gradient placeholders');
     }
 
-    const totalSections = sceneJson.scenes?.length || 0;
     const shots = [];
+    const secPerScene = 4;
+    let t = 0;
 
-    for (let i = 0; i < (sceneJson.duration || 0); i++) {
-      // One shot per ~4s section; or render each scene individually
-      const sceneIdx = i % (sceneJson.scenes?.length || 1);
-      const scene = sceneJson.scenes?.[sceneIdx];
-      if (!scene) break;
+    for (const scene of sceneJson.scenes || []) {
+      const durSec = scene.duration || secPerScene;
+
+      // Endcard scenes become verdict-stamp shots; body scenes attempt stickman render
+      if (scene.type === 'endcard') {
+        shots.push({
+          label: 'verdict',
+          start: t,
+          end: t + durSec,
+          durSec,
+          type: 'verdict-stamp',
+          asset: null,
+          placeholder: true,
+          gradient: pickGradient(`${script.id}:verdict`),
+          text: scene.verdict || script.verdict || 'VERDICT: COMPLETE',
+          visual: 'VERDICT: ' + (scene.verdict || script.verdict || 'COMPLETE'),
+        });
+        t += durSec;
+        continue;
+      }
 
       let asset = null;
-      if (opts.useLibrary !== false) {
-        const result = await renderStickmanScene(
-          { scenes: [scene] },
-          { style: sceneJson.style || 'stick', duration: 4, fps: 15 }
-        );
-        if (result.mp4 && result.mp4.length > 50000) {
-          asset = result.mp4;
+      if (opts.renderAssets) {
+        try {
+          const result = await renderStickmanScene(
+            { scenes: [scene] },
+            { style: sceneJson.style || 'stick', duration: durSec, fps: 15 }
+          );
+          if (result.mp4 && result.mp4.length > 50000) {
+            asset = result.mp4;
+          }
+        } catch (e) {
+          log.warn(`Stickman render failed for ${scene.type}: ${e.message} — using placeholder`);
         }
       }
 
-      const gradient = !asset ? pickGradient(`${script.id}:scene-${i}`) : null;
-      const type = asset ? 'stickman-scene' : 'placeholder';
+      const gradient = !asset ? pickGradient(`${script.id}:${scene.type}`) : null;
 
       shots.push({
-        label: scene?.type || 'wonder',
-        start: i * 4,
-        end: (i + 1) * 4,
-        durSec: 4,
-        type,
+        label: scene.type,
+        start: t,
+        end: t + durSec,
+        durSec,
+        type: asset ? 'stickman-scene' : 'stickman-scene',
         asset,
         placeholder: !asset,
         gradient,
-        text: scene?.bubbles?.[0]?.text || script.verdict || '',
-        visual: scene?.visual || '',
+        text: scene.bubbles?.[0]?.text || '',
+        visual: scene.set || '',
       });
+      t += durSec;
     }
-
-    // Add verdict-stamp end card
-    shots.push({
-      label: 'verdict',
-      start: (sceneJson.duration || totalSections * 4) - 5,
-      end: sceneJson.duration || totalSections * 4,
-      durSec: 5,
-      type: 'verdict-stamp',
-      asset: null,
-      placeholder: true,
-      gradient: pickGradient(`${script.id}:verdict`),
-      text: script.verdict || 'VERDICT: COMPLETE',
-      visual: 'VERDICT: ' + (script.verdict || 'COMPLETE'),
-    });
 
     // Build the full shot list record
     const mix = {

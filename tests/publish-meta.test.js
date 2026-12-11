@@ -1,51 +1,23 @@
-import { describe, test, expect, vi } from '@jest/globals';
-
-vi.mock('../src/modules/publish/meta.js', () => ({
-  publishToMeta: vi.fn()
-}));
-
+import { describe, test, expect } from '@jest/globals';
 import { publishToMeta } from '../src/modules/publish/meta.js';
 
 describe('Meta Publisher Adapter', () => {
   test('publishToMeta returns error when credentials missing', async () => {
-    publishToMeta.mockResolvedValue({
-      success: false,
-      error: 'Meta access token and page ID required'
-    });
-
     const result = await publishToMeta('/tmp/test.mp4', { title: 'Test' });
     expect(result.success).toBe(false);
-    expect(result.error).toMatch(/credentials|token/i);
+    expect(result.error).toMatch(/credentials|token|page/i);
   });
 
-  test('publishToMeta requires public video URL', async () => {
-    publishToMeta.mockResolvedValue({
-      success: false,
-      error: 'Meta requires publicly accessible video URL'
-    });
-
-    const result = await publishToMeta('/tmp/video.mp4', {
-      title: 'Test',
-      description: 'Test'
-    });
-
-    expect(result.success).toBe(false);
-    expect(result.error).toMatch(/public/i);
-  });
-
-  test('publishToMeta returns postId on success', async () => {
-    publishToMeta.mockResolvedValue({
-      success: true,
-      postId: 'meta-12345'
-    });
-
-    const result = await publishToMeta('https://cdn.example.com/video.mp4', {
+  test('publishToMeta returns error for non-existent file', async () => {
+    const result = await publishToMeta('/nonexistent/file.mp4', {
       title: 'Test video',
-      description: 'Test description',
-      hashtags: ['#test', '#whatif']
+      description: 'Test',
+      hashtags: ['#test']
     });
+    expect(result.success).toBe(false);
+  });
 
-    expect(result.success).toBe(true);
-    expect(result.postId).toBeDefined();
+  test('exports publishToMeta function', () => {
+    expect(typeof publishToMeta).toBe('function');
   });
 });

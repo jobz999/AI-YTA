@@ -87,7 +87,7 @@ export function parseIdeasVault(vaultPath) {
   // - **Why it works:** ...
   // - **Script:** "..."
   // - **Visual:** ...
-  const blockRe = /^###\s+(\d+)\.\s+"([^"]+)"\s*\n([\s\S]*?)(?=^###\s+\d+\.|\n##\s|\n---\s*\n## |$)/gm;
+  const blockRe = /^###\s+(\d+)\.\s+"([^"]+)"\s*\n([\s\S]*?)(?=\n###\s+\d+\.|\n##\s|\n---\s*\n## |$(?![\s\S]))/gm;
 
   let match;
   while ((match = blockRe.exec(md)) !== null) {
@@ -99,6 +99,8 @@ export function parseIdeasVault(vaultPath) {
     const value = body.match(/Value:\s*(\d+)/);
     const share = body.match(/Share:\s*(\d+)/);
     const execution = body.match(/Exec:\s*(\d+)/);
+    // What-If vault blocks: no score line — score 5 if all four dimension lines exist
+    const hasDimensionScores = hook || value || share || execution;
 
     const format = body.match(/\*\*Format:\*\*\s*(.+)/);
     const why = body.match(/\*\*Why it works:\*\*\s*(.+)/);
@@ -107,7 +109,9 @@ export function parseIdeasVault(vaultPath) {
     const facts = body.match(/\*\*Facts:\*\*\s*(.+)/);
     const sources = body.match(/\*\*Sources:\*\*\s*(.+)/);
 
-    if (!scoreLine) continue; // skip malformed blocks
+    // What-If vault blocks carry Facts/Sources instead of a Score line — accept them
+    const hasWhatIfFields = /\*\*Facts:\*\*/.test(body) && /\*\*Sources:\*\*/.test(body);
+    if (!scoreLine && !hasWhatIfFields) continue; // skip malformed blocks
 
     const h = hook ? parseInt(hook[1], 10) : 5;
     const v = value ? parseInt(value[1], 10) : 5;
@@ -121,7 +125,7 @@ export function parseIdeasVault(vaultPath) {
       rank,
       title: title.trim(),
       scores: { hook: h, value: v, share: s, execution: e },
-      composite: parseInt(scoreLine[1], 10),
+      composite: scoreLine ? parseInt(scoreLine[1], 10) : 0,
       format: format ? format[1].trim() : '',
       why: why ? why[1].trim() : '',
       scriptSeed: script ? script[1].trim() : '',

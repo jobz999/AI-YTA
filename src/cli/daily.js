@@ -122,21 +122,24 @@ export async function runDaily(opts = {}) {
     }
   }
 
-  // 7. Write to review pending directory
-  for (const video of videos) {
-    const reviewDir = join(config.paths.output_dir, 'review', 'pending');
-    ensureDir(reviewDir);
+  // 7. Write to review pending directory (skip for dry runs — no rendered file)
+  if (!dryRun) {
+    for (const video of videos) {
+      if (!video.path) continue;
+      const reviewDir = join(config.paths.output_dir, 'review', 'pending');
+      ensureDir(reviewDir);
 
-    // Copy MP4 to review/pending
-    const reviewMp4 = join(reviewDir, `${video.id}.mp4`);
-    const { copyFileSync } = await import('fs');
-    copyFileSync(video.path, reviewMp4);
+      // Copy MP4 to review/pending
+      const reviewMp4 = join(reviewDir, `${video.id}.mp4`);
+      const { copyFileSync } = await import('fs');
+      copyFileSync(video.path, reviewMp4);
 
-    // Copy script JSON for review
-    const script = scripts.find(s => s.id === video.scriptId);
-    if (script) {
-      const reviewJson = join(reviewDir, `${video.id}.json`);
-      writeJson(reviewJson, { video: { ...video }, script });
+      // Copy script JSON for review
+      const script = scripts.find(s => s.id === video.scriptId);
+      if (script) {
+        const reviewJson = join(reviewDir, `${video.id}.json`);
+        writeJson(reviewJson, { video: { ...video }, script });
+      }
     }
   }
 

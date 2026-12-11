@@ -12,8 +12,8 @@
  */
 
 import { readFileSync, statSync } from 'fs';
-import { getConfig } from '../core/config.js';
-import { logger } from '../core/logger.js';
+import { getConfig } from '../../core/config.js';
+import { logger } from '../../core/logger.js';
 
 const log = logger.child('tiktok');
 

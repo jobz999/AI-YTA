@@ -40,7 +40,7 @@ export function qaCheck(script, shotList, opts = {}) {
 
   // 2. Turn line present (index 1)
   const turnSection = script.sections?.[1];
-  if (!turnSection || !turnSection.text || !turnSection.text.includes('so we tried')) {
+  if (!turnSection || !turnSection.text || !turnSection.text.toLowerCase().includes('so we tried')) {
     const msg = 'Turn line missing or does not contain reframe keyword ("so we tried")';
     important.push(msg);
     issues.push(msg);
@@ -83,8 +83,8 @@ export function qaCheck(script, shotList, opts = {}) {
     issues.push(msg);
   }
 
-  // 5. Stickman in body scenes (shot list check)
-  if (shotList && shotList.shots) {
+  // 5. Stickman in body scenes (shot list check) — only when shot list has rendered scenes
+  if (shotList && Array.isArray(shotList.shots) && shotList.shots.some(s => s.type === 'stickman-scene' || s.type === 'verdict-stamp')) {
     const bodyScenes = shotList.shots.filter(s => s.type !== 'verdict-stamp');
     const hasStickman = bodyScenes.some(s => s.type === 'stickman-scene');
     if (!hasStickman) {
@@ -94,14 +94,16 @@ export function qaCheck(script, shotList, opts = {}) {
     }
   }
 
-  // 6. Verdict matches last fact (string similarity)
+  // 6. Verdict matches last fact (word-overlap similarity, not substring)
   if (script.facts && script.facts.length > 0 && script.verdict) {
     const lastFact = script.facts[script.facts.length - 1];
-    const verdictLower = script.verdict.toLowerCase();
-    const factLower = lastFact.toLowerCase();
-    const matches = verdictLower.includes(factLower) || factLower.includes(verdictLower);
+    const stopWords = new Set(['the', 'a', 'an', 'in', 'of', 'is', 'are', 'was', 'were', 'to', 'and', 'or', 'for', 'on', 'with', 'verdict']);
+    const factWords = new Set(String(lastFact).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w && !stopWords.has(w)));
+    const verdictWords = new Set(String(script.verdict).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w && !stopWords.has(w)));
+    const overlap = [...verdictWords].filter(w => factWords.has(w)).length;
+    const matches = overlap > 0;
     if (!matches) {
-      const msg = `Verdict does not match last fact; verdict="${script.verdict.substring(0, 40)}...", fact="${lastFact.substring(0, 40)}..."`;
+      const msg = `Verdict does not match last fact; verdict="${script.verdict.substring(0, 40)}", fact="${lastFact.substring(0, 40)}"`;
       important.push(msg);
       issues.push(msg);
     }

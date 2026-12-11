@@ -386,8 +386,11 @@ export async function buildScript(idea, opts = {}) {
   const pillar = idea.pillar || 'value_bomb';
   const formula = PILLAR_FORMULA[pillar] || 'micro_tutorial';
   const clusterHooks = CLUSTER_HOOKS[idea.cluster] || CLUSTER_HOOKS.misc;
-  const archetype = opts.archetype || clusterHooks[0];
-  const hookText = fillHookPattern(archetype, idea);
+  const arc = opts.arc || 'value_bomb';
+  const archetype = opts.archetype || (arc === 'wonder_dread' ? 'whatif_question' : clusterHooks[0]);
+  const hookText = arc === 'wonder_dread' && !opts.archetype
+    ? (idea.title || 'What if this happened?')
+    : fillHookPattern(archetype, idea);
 
   const timing = allocateTiming(duration, opts.arc);
   const budget = wordBudget(duration);
@@ -403,7 +406,6 @@ export async function buildScript(idea, opts = {}) {
   const allText = sections.map((s) => s.text).join(' ');
   const wordCount = countWords(allText);
 
-  const arc = opts.arc || 'value_bomb';
   const verdict = arc === 'wonder_dread' ? (idea.verdict || 'VERDICT: COMPLETE') : '';
 
   return {
