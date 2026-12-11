@@ -255,7 +255,7 @@ monetization:
 
 # Paths
 paths:
-  ideas: "200_VIRAL_SHORTS_IDEAS.md"
+  ideas: "WHATIF_IDEAS.md"
   templates_dir: "src/templates"
   output_dir: "output"
   renders_dir: "output/renders"

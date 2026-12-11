@@ -89,15 +89,53 @@ async function openaiTts(text, apiKey, voice) {
   }
 }
 
-/** Generate via edge-tts (free Microsoft TTS). Returns a Buffer or null. */
+/** Generate via edge-tts (free Microsoft TTS via Python package).
+ * Falls back to silent if the Python package can't run or the API returns 403.
+ * Note: The npm edge-tts package is broken (TS sources + obsolete auth), so we
+ * use the Python package via spawn. Set EDGEBTTS_PYTHON=/path/to/python if needed.
+ */
 async function edgeTts(text, voice) {
   try {
-    const { communicate } = await import('edge-tts');
-    const chunks = [];
-    for await (const chunk of communicate(text, voice.id)) {
-      if (chunk.type === 'audio') chunks.push(chunk.data);
-    }
-    return Buffer.concat(chunks);
+    const { spawn } = await import('child_process');
+    const python = process.env.EDGEBTTS_PYTHON || 'python3';
+    const script = `
+import sys
+sys.path.insert(0, 'C:/Users/DMMMSU-RESEARCH/AppData/Local/Temp/edge-tts-pkg')
+from edge_tts import Communicate
+import asyncio
+
+async def main():
+    comm = Communicate("""${text.replace(/"/g, '\\"')}""", voice.id)
+    chunks = []
+    async for msg in comm.stream():
+        if msg["type"] == "audio":
+            chunks.append(msg["data"])
+    sys.stdout.buffer.write(b''.join(chunks))
+
+asyncio.run(main())
+`;
+    return new Promise((resolve) => {
+      const proc = spawn(python, ['-c', script], {
+        env: { ...process.env, PYTHONUNBUFFERED: '1' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 30000,
+      });
+      const chunks = [];
+      proc.stdout.on('data', (d) => chunks.push(d));
+      proc.on('error', (e) => {
+        log.warn(`edge-tts spawn error: ${e.message}`);
+        resolve(null);
+      });
+      proc.on('exit', (code) => {
+        if (code === 0 && chunks.length) {
+          resolve(Buffer.concat(chunks));
+        } else {
+          log.warn(`edge-tts exited ${code}`);
+          resolve(null);
+        }
+      });
+      setTimeout(() => { proc.kill(); resolve(null); }, 30000);
+    });
   } catch (e) {
     log.warn(`edge-tts failed: ${e.message}`);
     return null;

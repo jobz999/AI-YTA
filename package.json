@@ -15,6 +15,9 @@
     "render": "node src/cli/index.js render",
     "publish": "node src/cli/index.js publish",
     "analytics": "node src/cli/index.js analytics",
+    "review": "node src/cli/index.js review",
+    "daily": "node src/cli/index.js daily",
+    "setup:oauth": "node src/cli/index.js setup",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "dashboard": "node server.js"
   },
