@@ -8,6 +8,9 @@ client_secret*.json
 # Output artifacts (regenerable)
 output/
 
+# Nested standalone project (has its own repo) — not part of AI-YTA
+youtube-automation-agent/
+
 # Dependencies
 node_modules/
 
